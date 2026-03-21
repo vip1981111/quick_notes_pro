@@ -42,5 +42,9 @@
   "dateModified": "Date Modified",
   "titleAZ": "Title A-Z",
   "privacyPolicy": "Privacy Policy",
-  "termsOfService": "Terms of Service"
+  "termsOfService": "Terms of Service",
+  "watchAdForAccess": "Watch Ad for Temporary Access",
+  "watchAdDescription": "Watch a short video to unlock premium features for this session",
+  "adNotReady": "Ad is not ready yet, please try again",
+  "rewardGranted": "Premium features unlocked for this session!"
 }

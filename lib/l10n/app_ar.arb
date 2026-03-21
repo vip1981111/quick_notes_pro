@@ -42,5 +42,9 @@
   "dateModified": "تاريخ التعديل",
   "titleAZ": "العنوان أ-ي",
   "privacyPolicy": "سياسة الخصوصية",
-  "termsOfService": "شروط الاستخدام"
+  "termsOfService": "شروط الاستخدام",
+  "watchAdForAccess": "شاهد إعلان للوصول المؤقت",
+  "watchAdDescription": "شاهد فيديو قصير لفتح المميزات لهذه الجلسة",
+  "adNotReady": "الإعلان غير جاهز، حاول مرة أخرى",
+  "rewardGranted": "تم فتح المميزات لهذه الجلسة!"
 }

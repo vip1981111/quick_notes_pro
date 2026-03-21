@@ -16,7 +16,9 @@ class PremiumScreen extends StatefulWidget {
 
 class _PremiumScreenState extends State<PremiumScreen> {
   final PurchaseService _purchaseService = PurchaseService();
+  final AdService _adService = AdService();
   bool _isLoading = false;
+  bool _isAdLoading = false;
 
   @override
   void initState() {
@@ -73,7 +75,11 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       ),
                     ],
                   ),
-                  child: const Icon(Icons.workspace_premium, size: 60, color: Colors.white),
+                  child: const Icon(
+                    Icons.workspace_premium,
+                    size: 60,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -119,7 +125,13 @@ class _PremiumScreenState extends State<PremiumScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                if (_isLoading)
+                // Watch Ad for temporary access
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: _buildWatchAdCard(l10n),
+                ),
+                const SizedBox(height: 24),
+                if (_isLoading || _isAdLoading)
                   const CircularProgressIndicator(color: Colors.white),
                 const SizedBox(height: 16),
                 TextButton(
@@ -212,7 +224,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: isRecommended ? Colors.amber : Colors.white.withValues(alpha: 0.15),
+          color:
+              isRecommended
+                  ? Colors.amber
+                  : Colors.white.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(16),
           border: isRecommended ? null : Border.all(color: Colors.white30),
         ),
@@ -235,7 +250,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       if (isRecommended) ...[
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.green,
                             borderRadius: BorderRadius.circular(8),
@@ -284,6 +302,100 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildWatchAdCard(AppLocalizations l10n) {
+    return GestureDetector(
+      onTap: (_isLoading || _isAdLoading) ? null : _watchRewardedAd,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.play_circle_fill,
+                color: Colors.amber,
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.watchAdForAccess,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.watchAdDescription,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_isAdLoading)
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.amber,
+                ),
+              )
+            else
+              const Icon(Icons.play_arrow, color: Colors.amber),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _watchRewardedAd() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _isAdLoading = true);
+
+    final shown = await _adService.showRewardedAd(
+      onUserEarnedReward: (ad, reward) {
+        // Grant temporary premium for this session
+        Provider.of<SettingsProvider>(context, listen: false).setPremium(true);
+        _adService.setPremium(true);
+        if (mounted) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.rewardGranted)));
+        }
+      },
+    );
+
+    if (!shown && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.adNotReady)));
+    }
+
+    if (mounted) {
+      setState(() => _isAdLoading = false);
+    }
   }
 
   Future<void> _purchaseMonthly() async {
