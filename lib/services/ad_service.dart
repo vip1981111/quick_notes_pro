@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../utils/constants.dart';
@@ -21,6 +22,11 @@ class AdService {
 
   Future<void> init() async {
     if (_isInitialized) return;
+    // Request ATT on iOS before initializing ads
+    if (Platform.isIOS) {
+      await Future.delayed(const Duration(seconds: 1));
+      await AppTrackingTransparency.requestTrackingAuthorization();
+    }
     await MobileAds.instance.initialize();
     _isInitialized = true;
     if (!_isPremium) {
