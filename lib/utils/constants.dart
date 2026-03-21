@@ -25,6 +25,10 @@ class AppConstants {
   static const String bannerAdUnitIdAndroid = 'ca-app-pub-2246849300811913/3314888383';
   static const String interstitialAdUnitIdAndroid = 'ca-app-pub-2246849300811913/3512847866';
 
+  // Rewarded Ad Unit IDs
+  static const String rewardedAdUnitIdIOS = 'ca-app-pub-2246849300811913/2307694284';
+  static const String rewardedAdUnitIdAndroid = 'ca-app-pub-2246849300811913/1650753584';
+
   // In-App Purchase - Subscriptions
   static const String monthlySubscriptionId = 'quick_notes_pro_monthly';
   static const String yearlySubscriptionId = 'quick_notes_pro_yearly';
