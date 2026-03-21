@@ -10,12 +10,14 @@ class AdService {
 
   BannerAd? _bannerAd;
   InterstitialAd? _interstitialAd;
+  RewardedAd? _rewardedAd;
   bool _isInitialized = false;
   bool _isPremium = false;
   int _actionCount = 0;
 
   bool get isBannerAdLoaded => _bannerAd != null;
   BannerAd? get bannerAd => _bannerAd;
+  bool get isRewardedAdLoaded => _rewardedAd != null;
 
   Future<void> init() async {
     if (_isInitialized) return;
@@ -24,6 +26,7 @@ class AdService {
     if (!_isPremium) {
       await loadBannerAd();
       await loadInterstitialAd();
+      await loadRewardedAd();
     }
   }
 
@@ -34,19 +37,42 @@ class AdService {
       _bannerAd = null;
       _interstitialAd?.dispose();
       _interstitialAd = null;
+      _rewardedAd?.dispose();
+      _rewardedAd = null;
     }
   }
 
   String get _bannerAdUnitId {
+    if (kDebugMode) {
+      return Platform.isAndroid
+          ? AppConstants.testBannerAdUnitIdAndroid
+          : AppConstants.testBannerAdUnitIdIOS;
+    }
     return Platform.isAndroid
         ? AppConstants.bannerAdUnitIdAndroid
         : AppConstants.bannerAdUnitIdIOS;
   }
 
   String get _interstitialAdUnitId {
+    if (kDebugMode) {
+      return Platform.isAndroid
+          ? AppConstants.testInterstitialAdUnitIdAndroid
+          : AppConstants.testInterstitialAdUnitIdIOS;
+    }
     return Platform.isAndroid
         ? AppConstants.interstitialAdUnitIdAndroid
         : AppConstants.interstitialAdUnitIdIOS;
+  }
+
+  String get _rewardedAdUnitId {
+    if (kDebugMode) {
+      return Platform.isAndroid
+          ? AppConstants.testRewardedAdUnitIdAndroid
+          : AppConstants.testRewardedAdUnitIdIOS;
+    }
+    return Platform.isAndroid
+        ? AppConstants.rewardedAdUnitIdAndroid
+        : AppConstants.rewardedAdUnitIdIOS;
   }
 
   Future<void> loadBannerAd() async {
@@ -87,6 +113,25 @@ class AdService {
     );
   }
 
+  Future<void> loadRewardedAd() async {
+    if (_isPremium) return;
+
+    await RewardedAd.load(
+      adUnitId: _rewardedAdUnitId,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewardedAd = ad;
+          debugPrint('Rewarded ad loaded');
+        },
+        onAdFailedToLoad: (error) {
+          debugPrint('Rewarded ad failed: $error');
+          _rewardedAd = null;
+        },
+      ),
+    );
+  }
+
   void incrementActionCount() {
     if (_isPremium) return;
     _actionCount++;
@@ -113,8 +158,35 @@ class AdService {
     _interstitialAd = null;
   }
 
+  Future<bool> showRewardedAd({
+    required void Function(AdWithoutView ad, RewardItem reward)
+    onUserEarnedReward,
+  }) async {
+    if (_rewardedAd == null) {
+      debugPrint('Rewarded ad not loaded yet');
+      await loadRewardedAd();
+      return false;
+    }
+
+    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        loadRewardedAd();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        debugPrint('Rewarded ad failed to show: $error');
+        ad.dispose();
+        loadRewardedAd();
+      },
+    );
+    await _rewardedAd!.show(onUserEarnedReward: onUserEarnedReward);
+    _rewardedAd = null;
+    return true;
+  }
+
   void dispose() {
     _bannerAd?.dispose();
     _interstitialAd?.dispose();
+    _rewardedAd?.dispose();
   }
 }
